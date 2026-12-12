@@ -174,7 +174,7 @@ with tab1:
             nama, bg, garis, teks = level(p)
             st.markdown(f"""
             <div class="hasil" style="background:{bg}; border-color:{garis};">
-              <div class="st" style="color:{teks}">⚠ STATUS: {nama}</div>
+              <div class="st" style="color:{teks}">{"✅" if nama.startswith("RISIKO RENDAH") else "⚠"} STATUS: {nama}</div>
               <div class="pr">Probabilitas Risiko: <b>{p*100:.1f}%</b> &nbsp;(Threshold: {THR*100:.0f}%)</div>
             </div>
             <div class="bar-bg"><div class="bar-fg" style="width:{min(p,1)*100:.0f}%; background:{garis}"></div></div>
