@@ -210,8 +210,13 @@ with tab2:
         for c in FK:
             data[c] = rng.choice(OPSI[c], 10)
         st.session_state["batch"] = pd.DataFrame(data)
-    if berkas is not None:
-        st.session_state["batch"] = pd.read_csv(berkas)
+    if berkas is None:
+        st.session_state["file_kunci"] = None
+    else:
+        kunci = (getattr(berkas, "name", None), getattr(berkas, "size", None))
+        if st.session_state.get("file_kunci") != kunci:      # muat file hanya saat file baru diunggah
+            st.session_state["file_kunci"] = kunci
+            st.session_state["batch"] = pd.read_csv(berkas)
 
     df_b = st.session_state["batch"]
     if df_b is not None:
@@ -231,7 +236,10 @@ with tab2:
             k4.markdown(kartu("Status Aman", f"{aman} pasien", "#16a34a"), unsafe_allow_html=True)
             st.write("")
             warna = {"Berisiko": "background-color:#fee2e2", "Waspada": "background-color:#fef3c7", "Aman": "background-color:#dcfce7"}
-            st.dataframe(hasil.style.apply(lambda r: [warna[r["Status"]]] * len(r), axis=1), use_container_width=True)
+            fmt = {"age": "{:.0f}", "trestbps": "{:.0f}", "chol": "{:.0f}", "thalch": "{:.0f}", "oldpeak": "{:.1f}",
+                   "ca": "{:.0f}", "Prob_Risiko (%)": "{:.1f}"}
+            st.dataframe(hasil.style.apply(lambda r: [warna[r["Status"]]] * len(r), axis=1).format(fmt, na_rep="-"),
+                         use_container_width=True)
             st.download_button("⬇️ Unduh hasil (CSV)", hasil.to_csv(index=False).encode("utf-8"),
                                "hasil_prediksi.csv", "text/csv")
     else:
